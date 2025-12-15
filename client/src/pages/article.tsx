@@ -27,16 +27,16 @@ export default function Article() {
   });
 
   const { data: relatedArticles } = useQuery<ArticleWithCategory[]>({
-    queryKey: ["/api/articles/category", article?.categoryId],
+    queryKey: ["/api/articles", article?.id, "related"],
     queryFn: async () => {
-      const res = await fetch(`/api/articles/category/${article?.categoryId}`);
+      const res = await fetch(`/api/articles/${article?.id}/related?limit=3`);
       if (!res.ok) throw new Error("Failed to fetch related articles");
       return res.json();
     },
-    enabled: !!article?.categoryId,
+    enabled: !!article?.id,
   });
 
-  const related = relatedArticles?.filter((a) => a.id !== article?.id).slice(0, 3) || [];
+  const related = relatedArticles || [];
 
   useEffect(() => {
     if (article?.id) {

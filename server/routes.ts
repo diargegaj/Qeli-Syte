@@ -126,6 +126,13 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
+  // Related articles
+  app.get("/api/articles/:id/related", async (req, res) => {
+    const limit = parseInt(req.query.limit as string) || 3;
+    const related = await storage.getRelatedArticles(req.params.id, limit);
+    res.json(related);
+  });
+
   // View tracking
   app.post("/api/articles/:id/view", async (req, res) => {
     const success = await storage.incrementViewCount(req.params.id);

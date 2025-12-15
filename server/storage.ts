@@ -59,6 +59,7 @@ export interface IStorage {
   getArticlesByTag(tagSlug: string): Promise<ArticleWithCategory[]>;
   setArticleTags(articleId: string, tagIds: string[]): Promise<void>;
   getArticleTags(articleId: string): Promise<Tag[]>;
+  getRelatedArticles(articleId: string, limit: number): Promise<ArticleWithCategory[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -277,6 +278,36 @@ export class DatabaseStorage implements IStorage {
       if (tag) tagList.push(tag);
     }
     return tagList;
+  }
+
+  async getRelatedArticles(articleId: string, limit: number): Promise<ArticleWithCategory[]> {
+    const article = await this.getArticle(articleId);
+    if (!article) return [];
+
+    const articleTagIds = article.tags?.map((t) => t.id) || [];
+    const allArticles = await db.select().from(articles).where(sql`${articles.id} != ${articleId}`);
+
+    const scored: { article: Article; score: number }[] = [];
+
+    for (const a of allArticles) {
+      let score = 0;
+      if (a.categoryId === article.categoryId) {
+        score += 1;
+      }
+      if (articleTagIds.length > 0) {
+        const aTags = await db.select().from(articleTags).where(eq(articleTags.articleId, a.id));
+        const matchingTags = aTags.filter((t) => articleTagIds.includes(t.tagId)).length;
+        score += matchingTags * 2;
+      }
+      if (score > 0) {
+        scored.push({ article: a, score });
+      }
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    const topArticles = scored.slice(0, limit);
+
+    return Promise.all(topArticles.map((s) => this.enrichArticle(s.article)));
   }
 }
 
