@@ -119,6 +119,20 @@ export function ArticleCard({ article, variant = "default" }: ArticleCardProps) 
           <p className="text-muted-foreground text-sm line-clamp-2 mb-3 hidden sm:block">
             {article.excerpt}
           </p>
+          {article.tags && article.tags.length > 0 && (
+            <div className="flex flex-wrap gap-1 mb-3">
+              {article.tags.slice(0, 3).map((tag) => (
+                <Badge
+                  key={tag.id}
+                  variant="outline"
+                  className="text-xs"
+                  data-testid={`badge-tag-${tag.slug}`}
+                >
+                  {tag.name}
+                </Badge>
+              ))}
+            </div>
+          )}
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span>{article.author}</span>
             <span className="w-1 h-1 rounded-full bg-muted-foreground/50" />

@@ -1,6 +1,7 @@
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRoute, Link } from "wouter";
-import { ArrowLeft, Calendar, User } from "lucide-react";
+import { ArrowLeft, Calendar, User, Eye, Tag } from "lucide-react";
 import { format } from "date-fns";
 import { sq } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArticleCard } from "@/components/article-card";
 import { Layout } from "@/components/layout";
 import type { ArticleWithCategory } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Article() {
   const [, params] = useRoute("/artikull/:slug");
@@ -35,6 +37,12 @@ export default function Article() {
   });
 
   const related = relatedArticles?.filter((a) => a.id !== article?.id).slice(0, 3) || [];
+
+  useEffect(() => {
+    if (article?.id) {
+      apiRequest("POST", `/api/articles/${article.id}/view`).catch(() => {});
+    }
+  }, [article?.id]);
 
   if (isLoading) {
     return (
@@ -109,7 +117,7 @@ export default function Article() {
           {article.title}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-8">
+        <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-4">
           <div className="flex items-center gap-2">
             <User className="h-4 w-4" />
             <span data-testid="text-article-author">{article.author}</span>
@@ -120,7 +128,30 @@ export default function Article() {
               {publishedDate}
             </time>
           </div>
+          {article.viewCount !== undefined && article.viewCount > 0 && (
+            <div className="flex items-center gap-2">
+              <Eye className="h-4 w-4" />
+              <span data-testid="text-article-views">{article.viewCount} shikime</span>
+            </div>
+          )}
         </div>
+
+        {article.tags && article.tags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mb-8">
+            <Tag className="h-4 w-4 text-muted-foreground" />
+            {article.tags.map((tag) => (
+              <Link key={tag.id} href={`/etiketë/${tag.slug}`}>
+                <Badge
+                  variant="outline"
+                  className="cursor-pointer"
+                  data-testid={`link-tag-${tag.slug}`}
+                >
+                  {tag.name}
+                </Badge>
+              </Link>
+            ))}
+          </div>
+        )}
 
         {article.imageUrl && (
           <figure className="mb-8">
