@@ -203,6 +203,15 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
+  app.get("/api/authors/:slug/articles", async (req, res) => {
+    const author = await storage.getAuthorBySlug(req.params.slug);
+    if (!author) {
+      return res.status(404).json({ error: "Author not found" });
+    }
+    const articles = await storage.getArticlesByAuthor(req.params.slug);
+    res.json(articles);
+  });
+
   // Tags
   app.get("/api/tags", async (_req, res) => {
     const tags = await storage.getTags();

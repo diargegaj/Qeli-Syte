@@ -46,6 +46,7 @@ export interface IStorage {
   getAuthors(): Promise<Author[]>;
   getAuthor(id: string): Promise<Author | undefined>;
   getAuthorBySlug(slug: string): Promise<Author | undefined>;
+  getArticlesByAuthor(authorSlug: string): Promise<ArticleWithCategory[]>;
   createAuthor(author: InsertAuthor): Promise<Author>;
   updateAuthor(id: string, author: Partial<InsertAuthor>): Promise<Author | undefined>;
   deleteAuthor(id: string): Promise<boolean>;
@@ -200,6 +201,13 @@ export class DatabaseStorage implements IStorage {
   async getAuthorBySlug(slug: string): Promise<Author | undefined> {
     const [author] = await db.select().from(authors).where(eq(authors.slug, slug));
     return author || undefined;
+  }
+
+  async getArticlesByAuthor(authorSlug: string): Promise<ArticleWithCategory[]> {
+    const [author] = await db.select().from(authors).where(eq(authors.slug, authorSlug));
+    if (!author) return [];
+    const rows = await db.select().from(articles).where(eq(articles.authorId, author.id)).orderBy(desc(articles.publishedAt));
+    return Promise.all(rows.map((article) => this.enrichArticle(article)));
   }
 
   async createAuthor(insertAuthor: InsertAuthor): Promise<Author> {

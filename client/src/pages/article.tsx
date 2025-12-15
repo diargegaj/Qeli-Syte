@@ -120,7 +120,17 @@ export default function Article() {
         <div className="flex flex-wrap items-center gap-4 text-muted-foreground mb-4">
           <div className="flex items-center gap-2">
             <User className="h-4 w-4" />
-            <span data-testid="text-article-author">{article.author}</span>
+            {article.authorProfile ? (
+              <Link
+                href={`/autor/${article.authorProfile.slug}`}
+                className="hover:text-foreground transition-colors"
+                data-testid="link-article-author"
+              >
+                {article.author}
+              </Link>
+            ) : (
+              <span data-testid="text-article-author">{article.author}</span>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4" />
