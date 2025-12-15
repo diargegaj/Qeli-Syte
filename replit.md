@@ -46,7 +46,25 @@ The server architecture separates concerns:
 Core entities:
 - **Users**: Authentication support (username/password)
 - **Categories**: News categories with name, slug, and description
-- **Articles**: News articles with title, content, excerpt, category, author, featured flag, and timestamps
+- **Articles**: News articles with title, content, excerpt, category, author, featured flag, imageUrl, and timestamps
+- **Authors**: Author profiles with name, slug, bio, avatar, email, and social links
+- **Tags**: Article tags for categorization (name, slug)
+- **ArticleTags**: Junction table for many-to-many article-tag relationships
+
+### Object Storage
+- **Service**: `server/objectStorage.ts` - ObjectStorageService for file uploads
+- **ACL**: `server/objectAcl.ts` - Access control policies for uploaded objects
+- **Upload Component**: `client/src/components/ObjectUploader.tsx` - Uppy-based file uploader
+
+Object storage endpoints:
+- `GET /objects/:objectPath` - Serve uploaded objects (checks ACL for public visibility)
+- `POST /api/objects/upload` - Get presigned URL for upload
+- `PUT /api/objects/finalize` - Finalize upload and set ACL policy
+- `GET /public-objects/:filePath` - Serve public static assets
+
+Environment variables required:
+- `PRIVATE_OBJECT_DIR` - Directory for private object uploads
+- `PUBLIC_OBJECT_SEARCH_PATHS` - Comma-separated paths for public object search
 
 ### Build System
 - **Client Build**: Vite producing static assets to `dist/public`
