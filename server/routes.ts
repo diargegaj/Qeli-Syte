@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertArticleSchema, insertCategorySchema } from "@shared/schema";
+import { insertArticleSchema, insertCategorySchema, insertAuthorSchema, insertTagSchema } from "@shared/schema";
+import { z } from "zod";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -121,6 +122,127 @@ export async function registerRoutes(
     const success = await storage.deleteArticle(req.params.id);
     if (!success) {
       return res.status(404).json({ error: "Article not found" });
+    }
+    res.status(204).send();
+  });
+
+  // View tracking
+  app.post("/api/articles/:id/view", async (req, res) => {
+    const success = await storage.incrementViewCount(req.params.id);
+    if (!success) {
+      return res.status(404).json({ error: "Article not found" });
+    }
+    res.status(204).send();
+  });
+
+  // Article tags management
+  app.get("/api/articles/:id/tags", async (req, res) => {
+    const tags = await storage.getArticleTags(req.params.id);
+    res.json(tags);
+  });
+
+  app.put("/api/articles/:id/tags", async (req, res) => {
+    const tagIdsSchema = z.object({ tagIds: z.array(z.string()) });
+    const result = tagIdsSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error.message });
+    }
+    await storage.setArticleTags(req.params.id, result.data.tagIds);
+    const tags = await storage.getArticleTags(req.params.id);
+    res.json(tags);
+  });
+
+  // Authors
+  app.get("/api/authors", async (_req, res) => {
+    const authors = await storage.getAuthors();
+    res.json(authors);
+  });
+
+  app.get("/api/authors/slug/:slug", async (req, res) => {
+    const author = await storage.getAuthorBySlug(req.params.slug);
+    if (!author) {
+      return res.status(404).json({ error: "Author not found" });
+    }
+    res.json(author);
+  });
+
+  app.get("/api/authors/:id", async (req, res) => {
+    const author = await storage.getAuthor(req.params.id);
+    if (!author) {
+      return res.status(404).json({ error: "Author not found" });
+    }
+    res.json(author);
+  });
+
+  app.post("/api/authors", async (req, res) => {
+    const result = insertAuthorSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error.message });
+    }
+    const author = await storage.createAuthor(result.data);
+    res.status(201).json(author);
+  });
+
+  app.patch("/api/authors/:id", async (req, res) => {
+    const result = insertAuthorSchema.partial().safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error.message });
+    }
+    const author = await storage.updateAuthor(req.params.id, result.data);
+    if (!author) {
+      return res.status(404).json({ error: "Author not found" });
+    }
+    res.json(author);
+  });
+
+  app.delete("/api/authors/:id", async (req, res) => {
+    const success = await storage.deleteAuthor(req.params.id);
+    if (!success) {
+      return res.status(404).json({ error: "Author not found" });
+    }
+    res.status(204).send();
+  });
+
+  // Tags
+  app.get("/api/tags", async (_req, res) => {
+    const tags = await storage.getTags();
+    res.json(tags);
+  });
+
+  app.get("/api/tags/slug/:slug", async (req, res) => {
+    const tag = await storage.getTagBySlug(req.params.slug);
+    if (!tag) {
+      return res.status(404).json({ error: "Tag not found" });
+    }
+    res.json(tag);
+  });
+
+  app.get("/api/tags/:id", async (req, res) => {
+    const tag = await storage.getTag(req.params.id);
+    if (!tag) {
+      return res.status(404).json({ error: "Tag not found" });
+    }
+    res.json(tag);
+  });
+
+  app.get("/api/tags/:slug/articles", async (req, res) => {
+    const articles = await storage.getArticlesByTag(req.params.slug);
+    res.json(articles);
+  });
+
+  app.post("/api/tags", async (req, res) => {
+    const result = insertTagSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error.message });
+    }
+    const tag = await storage.createTag(result.data);
+    res.status(201).json(tag);
+  });
+
+  app.delete("/api/tags/:id", async (req, res) => {
+    const success = await storage.deleteTag(req.params.id);
+    if (!success) {
+      return res.status(404).json({ error: "Tag not found" });
     }
     res.status(204).send();
   });

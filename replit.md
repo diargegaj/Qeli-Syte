@@ -1,0 +1,79 @@
+# Qeli Syte - Albanian News & Politics Portal
+
+## Overview
+
+Qeli Syte is a modern news and politics portal for Albanian audiences. It's a full-stack web application featuring a React frontend with a clean, content-first design optimized for news consumption, and an Express backend with PostgreSQL database support. The application supports article management, categorization, search functionality, and includes an admin interface for content management.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter (lightweight router)
+- **State Management**: TanStack React Query for server state
+- **Styling**: Tailwind CSS with CSS variables for theming
+- **Component Library**: shadcn/ui (Radix UI primitives with custom styling)
+- **Build Tool**: Vite with HMR support
+
+The frontend follows a component-based architecture with:
+- Reusable UI components in `client/src/components/ui/`
+- Feature components in `client/src/components/`
+- Page components in `client/src/pages/`
+- Custom hooks in `client/src/hooks/`
+
+Theme support includes light/dark modes with CSS custom properties defined in `client/src/index.css`.
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **API Pattern**: RESTful JSON API under `/api/*` routes
+- **Storage Layer**: Abstract storage interface (`IStorage`) with in-memory implementation (`MemStorage`)
+- **Development**: Vite dev server integration with HMR
+
+The server architecture separates concerns:
+- `server/routes.ts`: API route definitions
+- `server/storage.ts`: Data access layer with storage interface
+- `server/static.ts`: Production static file serving
+- `server/vite.ts`: Development Vite middleware integration
+
+### Data Layer
+- **ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema Validation**: Zod with drizzle-zod integration
+- **Schema Location**: `shared/schema.ts` (shared between frontend and backend)
+
+Core entities:
+- **Users**: Authentication support (username/password)
+- **Categories**: News categories with name, slug, and description
+- **Articles**: News articles with title, content, excerpt, category, author, featured flag, and timestamps
+
+### Build System
+- **Client Build**: Vite producing static assets to `dist/public`
+- **Server Build**: esbuild bundling server code to `dist/index.cjs`
+- **Scripts**: 
+  - `npm run dev`: Development with hot reload
+  - `npm run build`: Production build
+  - `npm run db:push`: Push schema changes to database
+
+## External Dependencies
+
+### Database
+- **PostgreSQL**: Primary database (requires `DATABASE_URL` environment variable)
+- **Drizzle Kit**: Database migrations in `./migrations` directory
+- **connect-pg-simple**: PostgreSQL session store support
+
+### UI Libraries
+- **Radix UI**: Full suite of accessible primitives (dialog, dropdown, tabs, etc.)
+- **Lucide React**: Icon library
+- **date-fns**: Date formatting with Albanian locale support
+- **embla-carousel-react**: Carousel component
+- **class-variance-authority**: Component variant styling
+- **tailwind-merge**: Tailwind class merging utility
+
+### Development Tools
+- **Replit Plugins**: Error overlay, cartographer, and dev banner for Replit environment
+- **TypeScript**: Full type checking across client, server, and shared code
+
+### Fonts
+- Google Fonts: DM Sans, Geist Mono, Fira Code, Architects Daughter, Source Serif 4
