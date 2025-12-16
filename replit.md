@@ -8,6 +8,30 @@ Qeli Syte is a modern news and politics portal for Albanian audiences. It's a fu
 
 Preferred communication style: Simple, everyday language.
 
+## Admin Authentication
+
+The admin panel is protected by session-based authentication:
+- **Login URL**: `/admin/hyri` (Albanian for "enter")
+- **Dashboard URL**: `/admin` (redirects to login if not authenticated)
+- **Credentials**: username "admin", password "admin123" (configurable via ADMIN_USERNAME and ADMIN_PASSWORD environment variables)
+
+### Protected API Routes
+All mutating admin endpoints require authentication:
+- POST/PATCH/DELETE `/api/categories`
+- POST/PATCH/DELETE `/api/articles`
+- POST/PATCH/DELETE `/api/authors`
+- POST/DELETE `/api/tags`
+- PUT `/api/articles/:id/tags`
+- POST `/api/objects/upload`
+- PUT `/api/objects/finalize`
+
+Unauthenticated requests to protected routes return 401 Unauthorized.
+
+### Security Notes
+- Admin links are NOT shown in public navigation
+- Session managed via express-session with SESSION_SECRET
+- Client-side auth wrapper redirects unauthenticated users to login
+
 ## System Architecture
 
 ### Frontend Architecture

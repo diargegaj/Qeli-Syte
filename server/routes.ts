@@ -1,14 +1,47 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertArticleSchema, insertCategorySchema, insertAuthorSchema, insertTagSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+
+function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!req.session?.isAdmin) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  next();
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Admin authentication routes
+  app.post("/api/admin/login", async (req, res) => {
+    const { username, password } = req.body;
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+      req.session.isAdmin = true;
+      return res.json({ success: true });
+    }
+    return res.status(401).json({ error: "Invalid credentials" });
+  });
+
+  app.post("/api/admin/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ error: "Logout failed" });
+      }
+      res.clearCookie("connect.sid");
+      res.json({ success: true });
+    });
+  });
+
+  app.get("/api/admin/session", (req, res) => {
+    res.json({ isAdmin: !!req.session?.isAdmin });
+  });
   // Categories
   app.get("/api/categories", async (_req, res) => {
     const categories = await storage.getCategories();
@@ -31,7 +64,7 @@ export async function registerRoutes(
     res.json(category);
   });
 
-  app.post("/api/categories", async (req, res) => {
+  app.post("/api/categories", requireAdmin, async (req, res) => {
     const result = insertCategorySchema.safeParse(req.body);
     if (!result.success) {
       return res.status(400).json({ error: result.error.message });
@@ -40,7 +73,7 @@ export async function registerRoutes(
     res.status(201).json(category);
   });
 
-  app.patch("/api/categories/:id", async (req, res) => {
+  app.patch("/api/categories/:id", requireAdmin, async (req, res) => {
     const result = insertCategorySchema.partial().safeParse(req.body);
     if (!result.success) {
       return res.status(400).json({ error: result.error.message });
@@ -52,7 +85,7 @@ export async function registerRoutes(
     res.json(category);
   });
 
-  app.delete("/api/categories/:id", async (req, res) => {
+  app.delete("/api/categories/:id", requireAdmin, async (req, res) => {
     const success = await storage.deleteCategory(req.params.id);
     if (!success) {
       return res.status(404).json({ error: "Category not found" });
@@ -98,7 +131,7 @@ export async function registerRoutes(
     res.json(article);
   });
 
-  app.post("/api/articles", async (req, res) => {
+  app.post("/api/articles", requireAdmin, async (req, res) => {
     const result = insertArticleSchema.safeParse(req.body);
     if (!result.success) {
       return res.status(400).json({ error: result.error.message });
@@ -107,7 +140,7 @@ export async function registerRoutes(
     res.status(201).json(article);
   });
 
-  app.patch("/api/articles/:id", async (req, res) => {
+  app.patch("/api/articles/:id", requireAdmin, async (req, res) => {
     const result = insertArticleSchema.partial().safeParse(req.body);
     if (!result.success) {
       return res.status(400).json({ error: result.error.message });
@@ -119,7 +152,7 @@ export async function registerRoutes(
     res.json(article);
   });
 
-  app.delete("/api/articles/:id", async (req, res) => {
+  app.delete("/api/articles/:id", requireAdmin, async (req, res) => {
     const success = await storage.deleteArticle(req.params.id);
     if (!success) {
       return res.status(404).json({ error: "Article not found" });
@@ -149,7 +182,7 @@ export async function registerRoutes(
     res.json(tags);
   });
 
-  app.put("/api/articles/:id/tags", async (req, res) => {
+  app.put("/api/articles/:id/tags", requireAdmin, async (req, res) => {
     const tagIdsSchema = z.object({ tagIds: z.array(z.string()) });
     const result = tagIdsSchema.safeParse(req.body);
     if (!result.success) {
@@ -182,7 +215,7 @@ export async function registerRoutes(
     res.json(author);
   });
 
-  app.post("/api/authors", async (req, res) => {
+  app.post("/api/authors", requireAdmin, async (req, res) => {
     const result = insertAuthorSchema.safeParse(req.body);
     if (!result.success) {
       return res.status(400).json({ error: result.error.message });
@@ -191,7 +224,7 @@ export async function registerRoutes(
     res.status(201).json(author);
   });
 
-  app.patch("/api/authors/:id", async (req, res) => {
+  app.patch("/api/authors/:id", requireAdmin, async (req, res) => {
     const result = insertAuthorSchema.partial().safeParse(req.body);
     if (!result.success) {
       return res.status(400).json({ error: result.error.message });
@@ -203,7 +236,7 @@ export async function registerRoutes(
     res.json(author);
   });
 
-  app.delete("/api/authors/:id", async (req, res) => {
+  app.delete("/api/authors/:id", requireAdmin, async (req, res) => {
     const success = await storage.deleteAuthor(req.params.id);
     if (!success) {
       return res.status(404).json({ error: "Author not found" });
@@ -247,7 +280,7 @@ export async function registerRoutes(
     res.json(articles);
   });
 
-  app.post("/api/tags", async (req, res) => {
+  app.post("/api/tags", requireAdmin, async (req, res) => {
     const result = insertTagSchema.safeParse(req.body);
     if (!result.success) {
       return res.status(400).json({ error: result.error.message });
@@ -256,7 +289,7 @@ export async function registerRoutes(
     res.status(201).json(tag);
   });
 
-  app.delete("/api/tags/:id", async (req, res) => {
+  app.delete("/api/tags/:id", requireAdmin, async (req, res) => {
     const success = await storage.deleteTag(req.params.id);
     if (!success) {
       return res.status(404).json({ error: "Tag not found" });
@@ -302,8 +335,8 @@ export async function registerRoutes(
     }
   });
 
-  // Object Storage - get upload URL
-  app.post("/api/objects/upload", async (_req, res) => {
+  // Object Storage - get upload URL (admin only)
+  app.post("/api/objects/upload", requireAdmin, async (_req, res) => {
     const objectStorageService = new ObjectStorageService();
     try {
       const uploadURL = await objectStorageService.getObjectEntityUploadURL();
@@ -314,8 +347,8 @@ export async function registerRoutes(
     }
   });
 
-  // Object Storage - finalize upload and get object path
-  app.put("/api/objects/finalize", async (req, res) => {
+  // Object Storage - finalize upload and get object path (admin only)
+  app.put("/api/objects/finalize", requireAdmin, async (req, res) => {
     if (!req.body.uploadURL) {
       return res.status(400).json({ error: "uploadURL is required" });
     }

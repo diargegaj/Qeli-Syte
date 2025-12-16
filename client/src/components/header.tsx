@@ -50,11 +50,6 @@ export function Header({ categories, onSearchClick }: HeaderProps) {
               <Search className="h-5 w-5" />
             </Button>
             <ThemeToggle />
-            <Link href="/admin" className="hidden sm:block">
-              <Button variant="outline" size="sm" data-testid="link-admin">
-                Admin
-              </Button>
-            </Link>
             <Button
               variant="ghost"
               size="icon"
@@ -86,11 +81,6 @@ export function Header({ categories, onSearchClick }: HeaderProps) {
                   </Button>
                 </Link>
               ))}
-              <Link href="/admin" onClick={() => setMobileMenuOpen(false)}>
-                <Button variant="ghost" className="w-full justify-start" data-testid="link-mobile-admin">
-                  Admin
-                </Button>
-              </Link>
             </div>
           </nav>
         )}

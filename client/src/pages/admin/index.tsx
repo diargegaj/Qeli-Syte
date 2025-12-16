@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Plus, Pencil, Trash2, ArrowLeft, Newspaper, FolderOpen } from "lucide-react";
+import { Plus, Pencil, Trash2, ArrowLeft, Newspaper, FolderOpen, LogOut } from "lucide-react";
 import { format } from "date-fns";
 import { sq } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useAdminAuth } from "@/hooks/use-admin-auth";
 import type { ArticleWithCategory, Category } from "@shared/schema";
 
 type Tab = "articles" | "categories";
@@ -30,6 +31,7 @@ export default function AdminPage() {
   const [deleteArticleId, setDeleteArticleId] = useState<string | null>(null);
   const [deleteCategoryId, setDeleteCategoryId] = useState<string | null>(null);
   const { toast } = useToast();
+  const { logout } = useAdminAuth();
 
   const { data: articles, isLoading: articlesLoading } = useQuery<ArticleWithCategory[]>({
     queryKey: ["/api/articles"],
@@ -82,7 +84,18 @@ export default function AdminPage() {
                 Paneli i Administratorit
               </h1>
             </div>
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => logout()}
+                data-testid="button-logout"
+                title="Dil"
+              >
+                <LogOut className="h-5 w-5" />
+              </Button>
+            </div>
           </div>
         </div>
       </header>
@@ -158,11 +171,11 @@ export default function AdminPage() {
                               {article.title}
                             </h3>
                             <div className="flex flex-wrap items-center gap-2 mt-1 text-sm text-muted-foreground">
-                              <Badge variant="outline" size="sm">
+                              <Badge variant="outline">
                                 {article.category.name}
                               </Badge>
                               {article.featured && (
-                                <Badge variant="secondary" size="sm">
+                                <Badge variant="secondary">
                                   E veçantë
                                 </Badge>
                               )}

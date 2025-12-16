@@ -10,9 +10,7 @@ import CategoryPage from "@/pages/category";
 import TagPage from "@/pages/tag";
 import AuthorPage from "@/pages/author";
 import SearchPage from "@/pages/search";
-import AdminPage from "@/pages/admin";
-import ArticleForm from "@/pages/admin/article-form";
-import CategoryForm from "@/pages/admin/category-form";
+import AdminWrapper from "@/pages/admin/wrapper";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -24,9 +22,8 @@ function Router() {
       <Route path="/etiketë/:slug" component={TagPage} />
       <Route path="/autor/:slug" component={AuthorPage} />
       <Route path="/kerko" component={SearchPage} />
-      <Route path="/admin" component={AdminPage} />
-      <Route path="/admin/artikull/:id" component={ArticleForm} />
-      <Route path="/admin/kategori/:id" component={CategoryForm} />
+      <Route path="/admin/:rest*" component={AdminWrapper} />
+      <Route path="/admin" component={AdminWrapper} />
       <Route component={NotFound} />
     </Switch>
   );
