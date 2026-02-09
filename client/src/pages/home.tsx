@@ -20,7 +20,7 @@ function SectionHeader({ children }: { children: React.ReactNode }) {
 
 export default function Home() {
   const { data: articles, isLoading: articlesLoading } = useQuery<ArticleWithCategory[]>({
-    queryKey: ["/api/articles"],
+    queryKey: ["/api/articles?limit=20"],
   });
 
   const { data: categories } = useQuery<Category[]>({

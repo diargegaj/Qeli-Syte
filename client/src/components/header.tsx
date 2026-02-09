@@ -24,7 +24,7 @@ export function Header({ categories, onSearchClick }: HeaderProps) {
   );
 
   const { data: articles } = useQuery<ArticleWithCategory[]>({
-    queryKey: ["/api/articles"],
+    queryKey: ["/api/articles?limit=5"],
   });
 
   const trendingArticle = useMemo(() => {

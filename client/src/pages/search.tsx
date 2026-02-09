@@ -26,10 +26,10 @@ export default function SearchPage() {
 
   const searchUrl = searchQuery
     ? `/api/articles/search?q=${encodeURIComponent(searchQuery)}${activeCategory ? `&category=${activeCategory}` : ""}`
-    : "/api/articles";
+    : "/api/articles?limit=50";
 
   const { data: articles, isLoading } = useQuery<ArticleWithCategory[]>({
-    queryKey: ["/api/articles/search", searchQuery, activeCategory],
+    queryKey: [searchUrl],
     queryFn: async () => {
       const res = await fetch(searchUrl);
       if (!res.ok) throw new Error("Failed to fetch articles");

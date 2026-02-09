@@ -5,6 +5,7 @@ import { insertArticleSchema, insertCategorySchema, insertAuthorSchema, insertTa
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { runFullPipeline, startCronJob, stopCronJob, isCronRunning, processNewArticles, backfillMissingImages } from "./articlePipeline";
+import { importBulkArticles } from "./bulkImporter";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
@@ -96,7 +97,9 @@ export async function registerRoutes(
 
   // Articles
   app.get("/api/articles", async (req, res) => {
-    const articles = await storage.getArticles();
+    const limit = Math.min(Math.max(parseInt(req.query.limit as string) || 20, 1), 100);
+    const offset = Math.max(parseInt(req.query.offset as string) || 0, 0);
+    const articles = await storage.getArticles(limit, offset);
     res.json(articles);
   });
 
@@ -438,6 +441,14 @@ export async function registerRoutes(
       errorMessage: null,
     });
     res.json({ success: true });
+  });
+
+  app.post("/api/admin/bulk-import", requireAdmin, async (req, res) => {
+    const count = req.body?.count || 1000;
+    res.json({ success: true, message: "Import started" });
+    importBulkArticles(count).catch((error) => {
+      console.error("Bulk import error:", (error as Error).message);
+    });
   });
 
   startCronJob(10);

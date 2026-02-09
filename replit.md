@@ -91,13 +91,23 @@ Environment variables required:
 - `PUBLIC_OBJECT_SEARCH_PATHS` - Comma-separated paths for public object search
 
 ### Article Aggregation Pipeline
-- **RSS Fetcher**: `server/rssFetcher.ts` - Fetches articles from Albanian news RSS feeds (klankosova.tv)
+- **RSS Fetcher**: `server/rssFetcher.ts` - Fetches articles from Albanian news RSS feeds (klankosova.tv), scrapes og:image from article pages when RSS lacks images
 - **AI Rewriter**: `server/aiRewriter.ts` - Uses OpenAI (via Replit AI Integrations, gpt-4o-mini) to rewrite articles in Albanian
-- **Pipeline Orchestrator**: `server/articlePipeline.ts` - Coordinates fetch → store → AI rewrite → publish flow
+- **Pipeline Orchestrator**: `server/articlePipeline.ts` - Coordinates fetch → store → AI rewrite → publish flow, includes image backfill on startup
+- **Bulk Importer**: `server/bulkImporter.ts` - Fetches articles from WordPress REST API (klankosova.tv/wp-json/wp/v2/posts) with automatic category mapping and featured image extraction
 - **Cron Job**: Runs every 10 minutes automatically, processes up to 3 articles per batch
 - **Source Articles Table**: `source_articles` tracks raw fetched content and processing status
 
 Pipeline statuses: fetched → processing → published (or error/skipped)
+
+WordPress category mapping (WP ID → our category):
+- Kosova (10), Lajme (2), Gjykimi Special (42571) → Aktualitet
+- Ndërkombëtar (96), Rajoni dhe Bota (4951) → Botë
+- Ekonomi (18714), Financa (18715), Industri (18716) → Ekonomi
+- Polici dhe Gjyqësi (18700), Lifestyle (104), Prive (34) → Shoqëri
+- Futboll (30), Basketboll (31), Sport categories → Sport
+- Kulturë (60), Muzikë (18720), Kino (18721) → Kulturë
+- Këshilla mjekësore (18718) → Shëndetësi
 
 Admin Pipeline API Routes (all require authentication):
 - GET `/api/admin/pipeline/status` - Pipeline status overview
@@ -108,6 +118,7 @@ Admin Pipeline API Routes (all require authentication):
 - POST `/api/admin/pipeline/cron/stop` - Stop cron job
 - DELETE `/api/admin/pipeline/sources/:id` - Skip a source article
 - POST `/api/admin/pipeline/sources/:id/retry` - Retry a failed source article
+- POST `/api/admin/bulk-import` - Bulk import articles from WordPress REST API (body: { count: 1000 })
 
 ### Build System
 - **Client Build**: Vite producing static assets to `dist/public`

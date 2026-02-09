@@ -35,7 +35,7 @@ export interface IStorage {
   updateCategory(id: string, category: Partial<InsertCategory>): Promise<Category | undefined>;
   deleteCategory(id: string): Promise<boolean>;
 
-  getArticles(): Promise<ArticleWithCategory[]>;
+  getArticles(limit?: number, offset?: number): Promise<ArticleWithCategory[]>;
   getArticle(id: string): Promise<ArticleWithCategory | undefined>;
   getArticleBySlug(slug: string): Promise<ArticleWithCategory | undefined>;
   getArticlesByCategory(categoryId: string): Promise<ArticleWithCategory[]>;
@@ -138,8 +138,15 @@ export class DatabaseStorage implements IStorage {
     return result.length > 0;
   }
 
-  async getArticles(): Promise<ArticleWithCategory[]> {
-    const articleList = await db.select().from(articles).orderBy(desc(articles.publishedAt));
+  async getArticles(limit?: number, offset?: number): Promise<ArticleWithCategory[]> {
+    let query = db.select().from(articles).orderBy(desc(articles.publishedAt));
+    if (limit !== undefined) {
+      query = query.limit(limit) as typeof query;
+    }
+    if (offset !== undefined) {
+      query = query.offset(offset) as typeof query;
+    }
+    const articleList = await query;
     return Promise.all(articleList.map((a) => this.enrichArticle(a)));
   }
 
