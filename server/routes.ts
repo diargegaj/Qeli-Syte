@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertArticleSchema, insertCategorySchema, insertAuthorSchema, insertTagSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { runFullPipeline, startCronJob, stopCronJob, isCronRunning, processNewArticles } from "./articlePipeline";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
@@ -367,6 +368,80 @@ export async function registerRoutes(
       res.status(500).json({ error: "Internal server error" });
     }
   });
+
+  // Article Pipeline - Admin routes
+  app.get("/api/admin/pipeline/status", requireAdmin, async (_req, res) => {
+    const sources = await storage.getSourceArticles();
+    const fetched = sources.filter((s) => s.status === "fetched").length;
+    const processing = sources.filter((s) => s.status === "processing").length;
+    const published = sources.filter((s) => s.status === "published").length;
+    const errors = sources.filter((s) => s.status === "error").length;
+    res.json({
+      cronRunning: isCronRunning(),
+      total: sources.length,
+      fetched,
+      processing,
+      published,
+      errors,
+    });
+  });
+
+  app.get("/api/admin/pipeline/sources", requireAdmin, async (_req, res) => {
+    const sources = await storage.getSourceArticles();
+    res.json(sources);
+  });
+
+  app.post("/api/admin/pipeline/run", requireAdmin, async (_req, res) => {
+    try {
+      const result = await runFullPipeline();
+      res.json({ success: true, ...result });
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  app.post("/api/admin/pipeline/process", requireAdmin, async (_req, res) => {
+    try {
+      const processed = await processNewArticles();
+      res.json({ success: true, processed });
+    } catch (error) {
+      res.status(500).json({ error: (error as Error).message });
+    }
+  });
+
+  app.post("/api/admin/pipeline/cron/start", requireAdmin, async (_req, res) => {
+    startCronJob(10);
+    res.json({ success: true, running: true });
+  });
+
+  app.post("/api/admin/pipeline/cron/stop", requireAdmin, async (_req, res) => {
+    stopCronJob();
+    res.json({ success: true, running: false });
+  });
+
+  app.delete("/api/admin/pipeline/sources/:id", requireAdmin, async (req, res) => {
+    const source = await storage.getSourceArticle(req.params.id);
+    if (!source) {
+      return res.status(404).json({ error: "Source not found" });
+    }
+    await storage.updateSourceArticle(req.params.id, { status: "skipped" });
+    res.json({ success: true });
+  });
+
+  app.post("/api/admin/pipeline/sources/:id/retry", requireAdmin, async (req, res) => {
+    const source = await storage.getSourceArticle(req.params.id);
+    if (!source) {
+      return res.status(404).json({ error: "Source not found" });
+    }
+    await storage.updateSourceArticle(req.params.id, {
+      status: "fetched",
+      errorMessage: null,
+    });
+    res.json({ success: true });
+  });
+
+  // Start cron job automatically
+  startCronJob(10);
 
   return httpServer;
 }

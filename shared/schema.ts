@@ -136,6 +136,31 @@ export const articleTagsRelations = relations(articleTags, ({ one }) => ({
   }),
 }));
 
+// Source articles from RSS feeds (raw fetched content before AI processing)
+export const sourceArticles = pgTable("source_articles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sourceUrl: text("source_url").notNull().unique(),
+  sourcePortal: text("source_portal").notNull(),
+  rawTitle: text("raw_title").notNull(),
+  rawContent: text("raw_content"),
+  rawExcerpt: text("raw_excerpt"),
+  imageUrl: text("image_url"),
+  status: text("status").notNull().default("fetched"),
+  processedArticleId: varchar("processed_article_id").references(() => articles.id),
+  errorMessage: text("error_message"),
+  fetchedAt: timestamp("fetched_at").defaultNow(),
+  processedAt: timestamp("processed_at"),
+});
+
+export const insertSourceArticleSchema = createInsertSchema(sourceArticles).omit({
+  id: true,
+  fetchedAt: true,
+  processedAt: true,
+});
+
+export type InsertSourceArticle = z.infer<typeof insertSourceArticleSchema>;
+export type SourceArticle = typeof sourceArticles.$inferSelect;
+
 // Extended article type with category and author info
 export type ArticleWithCategory = Article & {
   category: Category;

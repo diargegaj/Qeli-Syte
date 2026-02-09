@@ -90,6 +90,25 @@ Environment variables required:
 - `PRIVATE_OBJECT_DIR` - Directory for private object uploads
 - `PUBLIC_OBJECT_SEARCH_PATHS` - Comma-separated paths for public object search
 
+### Article Aggregation Pipeline
+- **RSS Fetcher**: `server/rssFetcher.ts` - Fetches articles from Albanian news RSS feeds (klankosova.tv)
+- **AI Rewriter**: `server/aiRewriter.ts` - Uses OpenAI (via Replit AI Integrations, gpt-4o-mini) to rewrite articles in Albanian
+- **Pipeline Orchestrator**: `server/articlePipeline.ts` - Coordinates fetch → store → AI rewrite → publish flow
+- **Cron Job**: Runs every 10 minutes automatically, processes up to 3 articles per batch
+- **Source Articles Table**: `source_articles` tracks raw fetched content and processing status
+
+Pipeline statuses: fetched → processing → published (or error/skipped)
+
+Admin Pipeline API Routes (all require authentication):
+- GET `/api/admin/pipeline/status` - Pipeline status overview
+- GET `/api/admin/pipeline/sources` - List all source articles
+- POST `/api/admin/pipeline/run` - Trigger full pipeline manually
+- POST `/api/admin/pipeline/process` - Process fetched articles only
+- POST `/api/admin/pipeline/cron/start` - Start cron job
+- POST `/api/admin/pipeline/cron/stop` - Stop cron job
+- DELETE `/api/admin/pipeline/sources/:id` - Skip a source article
+- POST `/api/admin/pipeline/sources/:id/retry` - Retry a failed source article
+
 ### Build System
 - **Client Build**: Vite producing static assets to `dist/public`
 - **Server Build**: esbuild bundling server code to `dist/index.cjs`

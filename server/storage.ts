@@ -10,12 +10,15 @@ import {
   type InsertAuthor,
   type Tag,
   type InsertTag,
+  type SourceArticle,
+  type InsertSourceArticle,
   users,
   categories,
   articles,
   authors,
   tags,
   articleTags,
+  sourceArticles,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, like, or, sql, desc } from "drizzle-orm";
@@ -60,6 +63,13 @@ export interface IStorage {
   setArticleTags(articleId: string, tagIds: string[]): Promise<void>;
   getArticleTags(articleId: string): Promise<Tag[]>;
   getRelatedArticles(articleId: string, limit: number): Promise<ArticleWithCategory[]>;
+
+  getSourceArticles(): Promise<SourceArticle[]>;
+  getSourceArticle(id: string): Promise<SourceArticle | undefined>;
+  getSourceArticleByUrl(url: string): Promise<SourceArticle | undefined>;
+  createSourceArticle(source: InsertSourceArticle): Promise<SourceArticle>;
+  updateSourceArticle(id: string, updates: Partial<SourceArticle>): Promise<SourceArticle | undefined>;
+  getSourceArticlesByStatus(status: string): Promise<SourceArticle[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -308,6 +318,34 @@ export class DatabaseStorage implements IStorage {
     const topArticles = scored.slice(0, limit);
 
     return Promise.all(topArticles.map((s) => this.enrichArticle(s.article)));
+  }
+
+  async getSourceArticles(): Promise<SourceArticle[]> {
+    return db.select().from(sourceArticles).orderBy(desc(sourceArticles.fetchedAt));
+  }
+
+  async getSourceArticle(id: string): Promise<SourceArticle | undefined> {
+    const [source] = await db.select().from(sourceArticles).where(eq(sourceArticles.id, id));
+    return source || undefined;
+  }
+
+  async getSourceArticleByUrl(url: string): Promise<SourceArticle | undefined> {
+    const [source] = await db.select().from(sourceArticles).where(eq(sourceArticles.sourceUrl, url));
+    return source || undefined;
+  }
+
+  async createSourceArticle(insertSource: InsertSourceArticle): Promise<SourceArticle> {
+    const [source] = await db.insert(sourceArticles).values(insertSource).returning();
+    return source;
+  }
+
+  async updateSourceArticle(id: string, updates: Partial<SourceArticle>): Promise<SourceArticle | undefined> {
+    const [source] = await db.update(sourceArticles).set(updates).where(eq(sourceArticles.id, id)).returning();
+    return source || undefined;
+  }
+
+  async getSourceArticlesByStatus(status: string): Promise<SourceArticle[]> {
+    return db.select().from(sourceArticles).where(eq(sourceArticles.status, status)).orderBy(desc(sourceArticles.fetchedAt));
   }
 }
 
