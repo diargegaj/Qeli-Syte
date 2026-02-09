@@ -96,10 +96,20 @@ export default {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0" },
         },
+        "ticker-scroll": {
+          "0%": { transform: "translateX(100%)" },
+          "100%": { transform: "translateX(-100%)" },
+        },
+        "slide-down": {
+          from: { opacity: "0", maxHeight: "0" },
+          to: { opacity: "1", maxHeight: "500px" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "ticker-scroll": "ticker-scroll 20s linear infinite",
+        "slide-down": "slide-down 0.3s ease-out",
       },
     },
   },

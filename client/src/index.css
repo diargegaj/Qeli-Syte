@@ -2,59 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-/* LIGHT MODE */
+/* LIGHT MODE - Sophisticated News Portal */
 :root {
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
   --opaque-button-border-intensity: -8;
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
-  --background: 0 0% 100%;
-  --foreground: 0 0% 10%;
-  --border: 0 0% 92%;
-  --card: 0 0% 98%;
-  --card-foreground: 0 0% 10%;
-  --card-border: 0 0% 94%;
-  --sidebar: 0 0% 96%;
-  --sidebar-foreground: 0 0% 10%;
-  --sidebar-border: 0 0% 92%;
-  --sidebar-primary: 0 84% 35%;
-  --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 0 0% 92%;
-  --sidebar-accent-foreground: 0 0% 15%;
-  --sidebar-ring: 0 84% 35%;
-  --popover: 0 0% 97%;
-  --popover-foreground: 0 0% 10%;
-  --popover-border: 0 0% 94%;
-  --primary: 0 84% 35%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 93%;
-  --secondary-foreground: 0 0% 12%;
-  --muted: 0 2% 94%;
-  --muted-foreground: 0 0% 35%;
-  --accent: 0 3% 95%;
-  --accent-foreground: 0 0% 12%;
-  --destructive: 0 72% 41%;
+  --background: 220 20% 97%;
+  --foreground: 222 47% 11%;
+  --border: 220 13% 91%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --card-border: 220 13% 93%;
+  --sidebar: 222 30% 96%;
+  --sidebar-foreground: 222 47% 11%;
+  --sidebar-border: 220 13% 91%;
+  --sidebar-primary: 234 85% 45%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 220 14% 92%;
+  --sidebar-accent-foreground: 222 47% 15%;
+  --sidebar-ring: 234 85% 45%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 220 13% 93%;
+  --primary: 234 85% 45%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 93%;
+  --secondary-foreground: 222 47% 15%;
+  --muted: 220 14% 95%;
+  --muted-foreground: 220 9% 46%;
+  --accent: 36 96% 50%;
+  --accent-foreground: 222 47% 11%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 75%;
-  --ring: 0 84% 35%;
-  --chart-1: 0 84% 35%;
-  --chart-2: 210 84% 40%;
-  --chart-3: 25 75% 45%;
+  --input: 220 13% 78%;
+  --ring: 234 85% 45%;
+  --chart-1: 234 85% 45%;
+  --chart-2: 173 58% 39%;
+  --chart-3: 36 96% 50%;
   --chart-4: 280 70% 42%;
-  --chart-5: 160 65% 38%;
-  --font-sans: Inter, sans-serif;
-  --font-serif: 'Source Serif 4', Georgia, serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --chart-5: 340 75% 55%;
+  --font-sans: 'DM Sans', Inter, system-ui, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Fira Code', 'JetBrains Mono', monospace;
   --radius: .5rem;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --shadow-2xs: 0px 1px 2px 0px hsl(220 20% 10% / 0.04);
+  --shadow-xs: 0px 1px 3px 0px hsl(220 20% 10% / 0.06);
+  --shadow-sm: 0px 1px 3px 0px hsl(220 20% 10% / 0.06), 0px 1px 2px -1px hsl(220 20% 10% / 0.04);
+  --shadow: 0px 2px 4px 0px hsl(220 20% 10% / 0.06), 0px 1px 2px -1px hsl(220 20% 10% / 0.04);
+  --shadow-md: 0px 4px 6px -1px hsl(220 20% 10% / 0.07), 0px 2px 4px -2px hsl(220 20% 10% / 0.05);
+  --shadow-lg: 0px 10px 15px -3px hsl(220 20% 10% / 0.08), 0px 4px 6px -4px hsl(220 20% 10% / 0.04);
+  --shadow-xl: 0px 20px 25px -5px hsl(220 20% 10% / 0.08), 0px 8px 10px -6px hsl(220 20% 10% / 0.04);
+  --shadow-2xl: 0px 25px 50px -12px hsl(220 20% 10% / 0.15);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -93,48 +93,48 @@
   --opaque-button-border-intensity: 9;
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
-  --background: 0 0% 8%;
-  --foreground: 0 0% 95%;
-  --border: 0 0% 18%;
-  --card: 0 0% 10%;
-  --card-foreground: 0 0% 95%;
-  --card-border: 0 0% 14%;
-  --sidebar: 0 0% 12%;
-  --sidebar-foreground: 0 0% 95%;
-  --sidebar-border: 0 0% 16%;
-  --sidebar-primary: 0 84% 45%;
-  --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 0 0% 16%;
-  --sidebar-accent-foreground: 0 0% 92%;
-  --sidebar-ring: 0 84% 45%;
-  --popover: 0 0% 13%;
-  --popover-foreground: 0 0% 95%;
-  --popover-border: 0 0% 17%;
-  --primary: 0 84% 35%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 0 0% 18%;
-  --secondary-foreground: 0 0% 92%;
-  --muted: 0 2% 17%;
-  --muted-foreground: 0 0% 65%;
-  --accent: 0 3% 16%;
-  --accent-foreground: 0 0% 92%;
-  --destructive: 0 72% 41%;
+  --background: 224 30% 7%;
+  --foreground: 210 20% 95%;
+  --border: 224 20% 16%;
+  --card: 224 25% 10%;
+  --card-foreground: 210 20% 95%;
+  --card-border: 224 20% 14%;
+  --sidebar: 224 28% 9%;
+  --sidebar-foreground: 210 20% 95%;
+  --sidebar-border: 224 20% 16%;
+  --sidebar-primary: 234 80% 60%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 224 20% 16%;
+  --sidebar-accent-foreground: 210 20% 92%;
+  --sidebar-ring: 234 80% 60%;
+  --popover: 224 25% 12%;
+  --popover-foreground: 210 20% 95%;
+  --popover-border: 224 20% 17%;
+  --primary: 234 80% 60%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 224 20% 17%;
+  --secondary-foreground: 210 20% 92%;
+  --muted: 224 15% 15%;
+  --muted-foreground: 220 9% 58%;
+  --accent: 36 90% 55%;
+  --accent-foreground: 222 47% 11%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 98%;
-  --input: 0 0% 30%;
-  --ring: 0 84% 45%;
-  --chart-1: 0 84% 55%;
-  --chart-2: 210 84% 60%;
-  --chart-3: 25 75% 65%;
+  --input: 224 15% 28%;
+  --ring: 234 80% 60%;
+  --chart-1: 234 80% 65%;
+  --chart-2: 173 58% 50%;
+  --chart-3: 36 90% 60%;
   --chart-4: 280 70% 62%;
-  --chart-5: 160 65% 58%;
-  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
-  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 1px 2px -1px hsl(0 0% 0% / 0.00);
-  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 2px 4px -1px hsl(0 0% 0% / 0.00);
-  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 4px 6px -1px hsl(0 0% 0% / 0.00);
-  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00), 0px 8px 10px -1px hsl(0 0% 0% / 0.00);
-  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0.00);
+  --chart-5: 340 75% 65%;
+  --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.10);
+  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.15);
+  --shadow-sm: 0px 1px 3px 0px hsl(0 0% 0% / 0.15), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow: 0px 2px 4px 0px hsl(0 0% 0% / 0.15), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0px 4px 6px -1px hsl(0 0% 0% / 0.18), 0px 2px 4px -2px hsl(0 0% 0% / 0.12);
+  --shadow-lg: 0px 10px 15px -3px hsl(0 0% 0% / 0.20), 0px 4px 6px -4px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0px 20px 25px -5px hsl(0 0% 0% / 0.20), 0px 8px 10px -6px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0px 25px 50px -12px hsl(0 0% 0% / 0.30);
 
 /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
@@ -284,5 +284,33 @@
   .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
+  }
+
+  .prose-article {
+    @apply text-foreground leading-relaxed;
+  }
+
+  .prose-article p {
+    @apply mb-5 text-base md:text-lg leading-[1.8];
+  }
+
+  .prose-article h2 {
+    @apply text-2xl font-bold mt-10 mb-4 text-foreground;
+  }
+
+  .prose-article h3 {
+    @apply text-xl font-semibold mt-8 mb-3 text-foreground;
+  }
+
+  .prose-article blockquote {
+    @apply border-l-4 border-primary pl-5 my-6 italic text-muted-foreground;
+  }
+
+  .prose-article a {
+    @apply text-primary underline underline-offset-2;
+  }
+
+  .prose-article ul, .prose-article ol {
+    @apply pl-6 mb-5 space-y-2;
   }
 }

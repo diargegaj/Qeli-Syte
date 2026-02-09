@@ -8,7 +8,7 @@ import { Layout } from "@/components/layout";
 import type { ArticleWithCategory, Tag } from "@shared/schema";
 
 export default function TagPage() {
-  const [, params] = useRoute("/etiketë/:slug");
+  const [, params] = useRoute("/etiket\u00eb/:slug");
   const slug = params?.slug;
 
   const { data: tag, isLoading: tagLoading } = useQuery<Tag>({
@@ -21,7 +21,9 @@ export default function TagPage() {
     enabled: !!slug,
   });
 
-  const { data: articles, isLoading: articlesLoading } = useQuery<ArticleWithCategory[]>({
+  const { data: articles, isLoading: articlesLoading } = useQuery<
+    ArticleWithCategory[]
+  >({
     queryKey: ["/api/tags", slug, "articles"],
     queryFn: async () => {
       const res = await fetch(`/api/tags/${slug}/articles`);
@@ -52,14 +54,16 @@ export default function TagPage() {
     return (
       <Layout>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          <h1 className="text-2xl font-bold text-foreground mb-4">Etiketa nuk u gjet</h1>
+          <h1 className="text-2xl font-bold font-serif text-foreground mb-4">
+            Etiketa nuk u gjet
+          </h1>
           <p className="text-muted-foreground mb-6">
-            Etiketa që kërkuat nuk ekziston.
+            Etiketa q&euml; k&euml;rkuat nuk ekziston.
           </p>
           <Link href="/">
             <Button data-testid="button-back-home">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Kthehu në faqen kryesore
+              Kthehu n&euml; faqen kryesore
             </Button>
           </Link>
         </div>
@@ -70,9 +74,13 @@ export default function TagPage() {
   return (
     <Layout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center gap-3 mb-8">
-          <TagIcon className="h-8 w-8 text-primary" />
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground" data-testid="text-tag-name">
+        <div className="flex items-center gap-3 mb-10">
+          <div className="w-[3px] h-8 bg-primary rounded-full" />
+          <TagIcon className="h-7 w-7 text-primary" />
+          <h1
+            className="text-3xl md:text-4xl font-bold font-serif text-foreground"
+            data-testid="text-tag-name"
+          >
             {tag.name}
           </h1>
         </div>
@@ -84,9 +92,10 @@ export default function TagPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">
-              Nuk ka artikuj me këtë etiketë.
+          <div className="text-center py-16">
+            <TagIcon className="h-14 w-14 text-muted-foreground/40 mx-auto mb-4" />
+            <p className="text-muted-foreground text-lg font-serif">
+              Nuk ka artikuj me k&euml;t&euml; etiket&euml;.
             </p>
           </div>
         )}

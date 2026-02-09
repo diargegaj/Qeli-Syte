@@ -24,10 +24,10 @@ export default function SearchPage() {
     queryKey: ["/api/categories"],
   });
 
-  const searchUrl = searchQuery 
-    ? `/api/articles/search?q=${encodeURIComponent(searchQuery)}${activeCategory ? `&category=${activeCategory}` : ''}`
-    : '/api/articles';
-  
+  const searchUrl = searchQuery
+    ? `/api/articles/search?q=${encodeURIComponent(searchQuery)}${activeCategory ? `&category=${activeCategory}` : ""}`
+    : "/api/articles";
+
   const { data: articles, isLoading } = useQuery<ArticleWithCategory[]>({
     queryKey: ["/api/articles/search", searchQuery, activeCategory],
     queryFn: async () => {
@@ -39,7 +39,11 @@ export default function SearchPage() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    window.history.replaceState({}, "", `/kerko?q=${encodeURIComponent(searchQuery)}`);
+    window.history.replaceState(
+      {},
+      "",
+      `/kerko?q=${encodeURIComponent(searchQuery)}`,
+    );
   };
 
   const filteredArticles = articles?.filter((article) => {
@@ -52,15 +56,20 @@ export default function SearchPage() {
   return (
     <Layout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <header className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-6">Kërko Artikuj</h1>
+        <header className="mb-10">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-[3px] h-8 bg-primary rounded-full" />
+            <h1 className="text-3xl md:text-4xl font-bold font-serif text-foreground">
+              K&euml;rko Artikuj
+            </h1>
+          </div>
 
           <form onSubmit={handleSearch} className="mb-6">
-            <div className="relative max-w-xl">
+            <div className="relative max-w-2xl">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="Shkruani fjalën kyçe..."
+                placeholder="Shkruani fjal&euml;n ky&ccedil;e..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-12 h-12 text-lg"
@@ -77,12 +86,14 @@ export default function SearchPage() {
                 onClick={() => setActiveCategory(null)}
                 data-testid="button-filter-all"
               >
-                Të gjitha
+                T&euml; gjitha
               </Button>
               {categories.map((category) => (
                 <Button
                   key={category.id}
-                  variant={activeCategory === category.id ? "default" : "outline"}
+                  variant={
+                    activeCategory === category.id ? "default" : "outline"
+                  }
                   size="sm"
                   onClick={() => setActiveCategory(category.id)}
                   data-testid={`button-filter-${category.slug}`}
@@ -95,10 +106,13 @@ export default function SearchPage() {
         </header>
 
         {searchQuery && (
-          <p className="text-muted-foreground mb-6" data-testid="text-search-results">
+          <p
+            className="text-muted-foreground mb-6"
+            data-testid="text-search-results"
+          >
             {isLoading
-              ? "Duke kërkuar..."
-              : `${filteredArticles?.length || 0} rezultate për "${searchQuery}"`}
+              ? "Duke k\u00ebrkuar..."
+              : `${filteredArticles?.length || 0} rezultate p\u00ebr "${searchQuery}"`}
           </p>
         )}
 
@@ -109,26 +123,33 @@ export default function SearchPage() {
             ))}
           </div>
         ) : filteredArticles && filteredArticles.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="grid-search-results">
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            data-testid="grid-search-results"
+          >
             {filteredArticles.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}
           </div>
         ) : searchQuery ? (
-          <div className="text-center py-16">
-            <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-lg text-muted-foreground" data-testid="text-no-results">
-              Nuk u gjetën rezultate për "{searchQuery}"
+          <div className="text-center py-20">
+            <Search className="h-14 w-14 text-muted-foreground/40 mx-auto mb-4" />
+            <p
+              className="text-lg text-muted-foreground font-serif"
+              data-testid="text-no-results"
+            >
+              Nuk u gjet&euml;n rezultate p&euml;r &ldquo;{searchQuery}&rdquo;
             </p>
-            <p className="text-muted-foreground mt-2">
-              Provoni të kërkoni me fjalë të tjera
+            <p className="text-sm text-muted-foreground/70 mt-2">
+              Provoni t&euml; k&euml;rkoni me fjal&euml; t&euml; tjera
             </p>
           </div>
         ) : (
-          <div className="text-center py-16">
-            <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-            <p className="text-lg text-muted-foreground">
-              Shkruani një fjalë kyçe për të kërkuar artikuj
+          <div className="text-center py-20">
+            <Search className="h-14 w-14 text-muted-foreground/40 mx-auto mb-4" />
+            <p className="text-lg text-muted-foreground font-serif">
+              Shkruani nj&euml; fjal&euml; ky&ccedil;e p&euml;r t&euml;
+              k&euml;rkuar artikuj
             </p>
           </div>
         )}

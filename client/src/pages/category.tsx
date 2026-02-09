@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRoute } from "wouter";
+import { FolderOpen } from "lucide-react";
 import { ArticleCard } from "@/components/article-card";
 import { SkeletonCard } from "@/components/skeleton-card";
 import { Layout } from "@/components/layout";
@@ -32,12 +33,21 @@ export default function CategoryPage() {
   return (
     <Layout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <header className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground" data-testid="text-category-title">
-            {category?.name || "Kategori"}
-          </h1>
+        <header className="mb-10">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-[3px] h-8 bg-primary rounded-full" />
+            <h1
+              className="text-3xl md:text-4xl font-bold font-serif text-foreground"
+              data-testid="text-category-title"
+            >
+              {category?.name || "Kategori"}
+            </h1>
+          </div>
           {category?.description && (
-            <p className="text-lg text-muted-foreground mt-2" data-testid="text-category-description">
+            <p
+              className="text-lg text-muted-foreground mt-3 ml-[15px]"
+              data-testid="text-category-description"
+            >
               {category.description}
             </p>
           )}
@@ -50,15 +60,25 @@ export default function CategoryPage() {
             ))}
           </div>
         ) : articles && articles.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="grid-category-articles">
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            data-testid="grid-category-articles"
+          >
             {articles.map((article) => (
               <ArticleCard key={article.id} article={article} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-16">
-            <p className="text-muted-foreground text-lg" data-testid="text-no-articles">
-              Nuk ka artikuj në këtë kategori.
+          <div className="text-center py-20">
+            <FolderOpen className="h-16 w-16 text-muted-foreground/40 mx-auto mb-4" />
+            <p
+              className="text-lg text-muted-foreground font-serif"
+              data-testid="text-no-articles"
+            >
+              Nuk ka artikuj n&euml; k&euml;t&euml; kategori.
+            </p>
+            <p className="text-sm text-muted-foreground/70 mt-2">
+              Artikujt e rinj do t&euml; shfaqen k&euml;tu s&euml; shpejti.
             </p>
           </div>
         )}
