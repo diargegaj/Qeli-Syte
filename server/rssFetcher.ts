@@ -53,6 +53,44 @@ function stripHtml(html: string): string {
     .trim();
 }
 
+async function fetchOgImage(url: string): Promise<string | null> {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; QeliSyte/1.0; +https://qelisyte.replit.app)",
+      },
+    });
+    clearTimeout(timeout);
+
+    if (!response.ok) return null;
+
+    const html = await response.text();
+
+    const ogMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+      || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+
+    if (ogMatch && ogMatch[1]) {
+      return ogMatch[1];
+    }
+
+    const twitterMatch = html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i)
+      || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i);
+
+    if (twitterMatch && twitterMatch[1]) {
+      return twitterMatch[1];
+    }
+
+    return null;
+  } catch (error) {
+    log(`Failed to fetch og:image from ${url}: ${(error as Error).message}`, "rss");
+    return null;
+  }
+}
+
 export async function fetchRSSFeeds(): Promise<FetchedItem[]> {
   const allItems: FetchedItem[] = [];
 
@@ -70,10 +108,17 @@ export async function fetchRSSFeeds(): Promise<FetchedItem[]> {
           ? item.contentSnippet.substring(0, 300)
           : rawContent.substring(0, 300);
 
-        const imageUrl =
+        let imageUrl =
           (item as any).enclosure?.url ||
           extractImageFromContent(contentEncoded) ||
           null;
+
+        if (!imageUrl && item.link) {
+          imageUrl = await fetchOgImage(item.link);
+          if (imageUrl) {
+            log(`Found og:image for "${item.title.substring(0, 40)}..."`, "rss");
+          }
+        }
 
         allItems.push({
           title: item.title,
@@ -122,3 +167,5 @@ export async function fetchAndStoreNewArticles(): Promise<number> {
   log(`Stored ${newCount} new source articles`, "rss");
   return newCount;
 }
+
+export { fetchOgImage };

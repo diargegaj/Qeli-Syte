@@ -1,7 +1,10 @@
 import { storage } from "./storage";
-import { fetchAndStoreNewArticles } from "./rssFetcher";
+import { fetchAndStoreNewArticles, fetchOgImage } from "./rssFetcher";
 import { rewriteArticle } from "./aiRewriter";
 import { log } from "./index";
+import { db } from "./db";
+import { articles, sourceArticles } from "@shared/schema";
+import { isNull, eq } from "drizzle-orm";
 
 function generateSlug(title: string): string {
   return title
@@ -199,4 +202,36 @@ export function stopCronJob(): void {
 
 export function isCronRunning(): boolean {
   return cronInterval !== null;
+}
+
+export async function backfillMissingImages(): Promise<number> {
+  log("Starting image backfill for articles missing images...", "pipeline");
+
+  const articlesWithSource = await db
+    .select({
+      articleId: articles.id,
+      sourceUrl: sourceArticles.sourceUrl,
+    })
+    .from(articles)
+    .innerJoin(sourceArticles, eq(sourceArticles.processedArticleId, articles.id))
+    .where(isNull(articles.imageUrl));
+
+  let updated = 0;
+
+  for (const row of articlesWithSource) {
+    try {
+      const imageUrl = await fetchOgImage(row.sourceUrl);
+      if (imageUrl) {
+        await db.update(articles).set({ imageUrl }).where(eq(articles.id, row.articleId));
+        await db.update(sourceArticles).set({ imageUrl }).where(eq(sourceArticles.sourceUrl, row.sourceUrl));
+        updated++;
+        log(`Backfilled image for article ${row.articleId}`, "pipeline");
+      }
+    } catch (error) {
+      log(`Error backfilling image for ${row.articleId}: ${(error as Error).message}`, "pipeline");
+    }
+  }
+
+  log(`Image backfill complete: ${updated} articles updated`, "pipeline");
+  return updated;
 }

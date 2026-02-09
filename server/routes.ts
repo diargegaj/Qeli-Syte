@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { insertArticleSchema, insertCategorySchema, insertAuthorSchema, insertTagSchema } from "@shared/schema";
 import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
-import { runFullPipeline, startCronJob, stopCronJob, isCronRunning, processNewArticles } from "./articlePipeline";
+import { runFullPipeline, startCronJob, stopCronJob, isCronRunning, processNewArticles, backfillMissingImages } from "./articlePipeline";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
@@ -440,8 +440,11 @@ export async function registerRoutes(
     res.json({ success: true });
   });
 
-  // Start cron job automatically
   startCronJob(10);
+
+  backfillMissingImages().catch((err) => {
+    console.error("Image backfill error:", (err as Error).message);
+  });
 
   return httpServer;
 }
