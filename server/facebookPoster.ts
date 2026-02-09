@@ -1,8 +1,9 @@
 import type { ArticleWithCategory } from "@shared/schema";
+import fs from "fs";
+import path from "path";
 
 const GRAPH_API_BASE = "https://graph.facebook.com/v19.0";
-
-let facebookEnabled = false;
+const STATE_FILE = path.join(process.cwd(), ".facebook-enabled");
 
 function getConfig() {
   const pageId = process.env.FACEBOOK_PAGE_ID;
@@ -15,12 +16,30 @@ export function isFacebookConfigured(): boolean {
   return !!(pageId && accessToken);
 }
 
+function readEnabledState(): boolean {
+  try {
+    if (fs.existsSync(STATE_FILE)) {
+      const data = fs.readFileSync(STATE_FILE, "utf-8").trim();
+      return data === "true";
+    }
+  } catch {}
+  return false;
+}
+
+function writeEnabledState(enabled: boolean): void {
+  try {
+    fs.writeFileSync(STATE_FILE, enabled ? "true" : "false", "utf-8");
+  } catch (err) {
+    console.error("[facebook] Failed to persist enabled state:", err);
+  }
+}
+
 export function isFacebookEnabled(): boolean {
-  return facebookEnabled && isFacebookConfigured();
+  return readEnabledState() && isFacebookConfigured();
 }
 
 export function setFacebookEnabled(enabled: boolean): void {
-  facebookEnabled = enabled;
+  writeEnabledState(enabled);
 }
 
 export function getFacebookStatus() {
@@ -80,6 +99,8 @@ export async function postToFacebook(article: ArticleWithCategory): Promise<{ su
       access_token: accessToken,
     };
 
+    console.log(`[facebook] Posting article "${article.title}" to page ${pageId}...`);
+
     const response = await fetch(`${GRAPH_API_BASE}/${pageId}/feed`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -104,7 +125,10 @@ export async function postToFacebook(article: ArticleWithCategory): Promise<{ su
 }
 
 export async function postArticleToFacebookIfEnabled(article: ArticleWithCategory): Promise<void> {
-  if (!isFacebookEnabled()) return;
+  if (!isFacebookEnabled()) {
+    console.log(`[facebook] Auto-post skipped (not enabled) for "${article.title}"`);
+    return;
+  }
 
   const result = await postToFacebook(article);
   if (result.success) {

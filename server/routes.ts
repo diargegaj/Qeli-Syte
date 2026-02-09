@@ -142,7 +142,10 @@ export async function registerRoutes(
       return res.status(400).json({ error: result.error.message });
     }
     const article = await storage.createArticle(result.data);
-    postArticleToFacebookIfEnabled(article);
+    const fullArticle = await storage.getArticle(article.id);
+    if (fullArticle) {
+      postArticleToFacebookIfEnabled(fullArticle);
+    }
     res.status(201).json(article);
   });
 

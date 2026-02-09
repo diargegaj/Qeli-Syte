@@ -143,7 +143,10 @@ export async function processNewArticles(): Promise<number> {
           processedAt: new Date(),
         });
 
-        postArticleToFacebookIfEnabled(article);
+        const fullArticle = await storage.getArticle(article.id);
+        if (fullArticle) {
+          postArticleToFacebookIfEnabled(fullArticle);
+        }
 
         processedCount++;
         log(`Published article: "${rewritten.title}" from ${source.sourcePortal}`, "pipeline");
