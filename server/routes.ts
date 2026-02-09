@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 import { runFullPipeline, startCronJob, stopCronJob, isCronRunning, processNewArticles, backfillMissingImages } from "./articlePipeline";
 import { importBulkArticles } from "./bulkImporter";
+import { postArticleToFacebookIfEnabled, postToFacebook, getFacebookStatus, setFacebookEnabled, isFacebookConfigured } from "./facebookPoster";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
@@ -141,6 +142,7 @@ export async function registerRoutes(
       return res.status(400).json({ error: result.error.message });
     }
     const article = await storage.createArticle(result.data);
+    postArticleToFacebookIfEnabled(article);
     res.status(201).json(article);
   });
 
@@ -449,6 +451,47 @@ export async function registerRoutes(
     importBulkArticles(count).catch((error) => {
       console.error("Bulk import error:", (error as Error).message);
     });
+  });
+
+  app.get("/api/admin/facebook/status", requireAdmin, async (_req, res) => {
+    res.json(getFacebookStatus());
+  });
+
+  app.post("/api/admin/facebook/enable", requireAdmin, async (_req, res) => {
+    if (!isFacebookConfigured()) {
+      return res.status(400).json({ error: "Facebook is not configured. Set FACEBOOK_PAGE_ID and FACEBOOK_PAGE_ACCESS_TOKEN environment variables." });
+    }
+    setFacebookEnabled(true);
+    res.json({ success: true, ...getFacebookStatus() });
+  });
+
+  app.post("/api/admin/facebook/disable", requireAdmin, async (_req, res) => {
+    setFacebookEnabled(false);
+    res.json({ success: true, ...getFacebookStatus() });
+  });
+
+  app.post("/api/admin/facebook/test", requireAdmin, async (_req, res) => {
+    if (!isFacebookConfigured()) {
+      return res.status(400).json({ error: "Facebook is not configured. Set FACEBOOK_PAGE_ID and FACEBOOK_PAGE_ACCESS_TOKEN environment variables." });
+    }
+    const articles = await storage.getArticles(1, 0);
+    if (articles.length === 0) {
+      return res.status(404).json({ error: "No articles found to test with" });
+    }
+    const result = await postToFacebook(articles[0]);
+    res.json(result);
+  });
+
+  app.post("/api/admin/facebook/post/:id", requireAdmin, async (req, res) => {
+    if (!isFacebookConfigured()) {
+      return res.status(400).json({ error: "Facebook is not configured" });
+    }
+    const article = await storage.getArticle(req.params.id);
+    if (!article) {
+      return res.status(404).json({ error: "Article not found" });
+    }
+    const result = await postToFacebook(article);
+    res.json(result);
   });
 
   startCronJob(10);

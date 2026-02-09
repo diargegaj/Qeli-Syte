@@ -120,6 +120,22 @@ Admin Pipeline API Routes (all require authentication):
 - POST `/api/admin/pipeline/sources/:id/retry` - Retry a failed source article
 - POST `/api/admin/bulk-import` - Bulk import articles from WordPress REST API (body: { count: 1000 })
 
+### Facebook Auto-Post
+- **Service**: `server/facebookPoster.ts` - Posts articles to Facebook Page via Graph API v19.0
+- **Trigger**: Automatically posts when new articles are created (via admin panel or pipeline)
+- **Admin UI**: Facebook tab in admin panel with enable/disable toggle and manual posting
+
+Environment variables required:
+- `FACEBOOK_PAGE_ID` - Numeric ID of the Facebook Page
+- `FACEBOOK_PAGE_ACCESS_TOKEN` - Long-lived Page Access Token with `pages_manage_posts` permission
+
+Admin Facebook API Routes (all require authentication):
+- GET `/api/admin/facebook/status` - Get Facebook configuration and enabled status
+- POST `/api/admin/facebook/enable` - Enable auto-posting
+- POST `/api/admin/facebook/disable` - Disable auto-posting
+- POST `/api/admin/facebook/test` - Test post the latest article
+- POST `/api/admin/facebook/post/:id` - Manually post a specific article
+
 ### Build System
 - **Client Build**: Vite producing static assets to `dist/public`
 - **Server Build**: esbuild bundling server code to `dist/index.cjs`

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Plus, Pencil, Trash2, ArrowLeft, Newspaper, FolderOpen, LogOut, Rss, Play, Square, RefreshCw, RotateCcw, X, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, ArrowLeft, Newspaper, FolderOpen, LogOut, Rss, Play, Square, RefreshCw, RotateCcw, X, ExternalLink, Facebook, Send, ToggleLeft, ToggleRight } from "lucide-react";
 import { format } from "date-fns";
 import { sq } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useAdminAuth } from "@/hooks/use-admin-auth";
 import type { ArticleWithCategory, Category, SourceArticle } from "@shared/schema";
 
-type Tab = "articles" | "categories" | "pipeline";
+type Tab = "articles" | "categories" | "pipeline" | "facebook";
 
 interface PipelineStatus {
   cronRunning: boolean;
@@ -138,6 +138,15 @@ export default function AdminPage() {
             <Rss className="h-4 w-4" />
             Pipeline RSS
           </Button>
+          <Button
+            variant={activeTab === "facebook" ? "default" : "outline"}
+            onClick={() => setActiveTab("facebook")}
+            className="gap-2"
+            data-testid="button-tab-facebook"
+          >
+            <Facebook className="h-4 w-4" />
+            Facebook
+          </Button>
         </div>
 
         {activeTab === "articles" && (
@@ -246,6 +255,7 @@ export default function AdminPage() {
         )}
 
         {activeTab === "pipeline" && <PipelineSection />}
+        {activeTab === "facebook" && <FacebookSection />}
 
         {activeTab === "categories" && (
           <section data-testid="section-categories">
@@ -598,6 +608,221 @@ function PipelineSection() {
             <RefreshCw className="h-4 w-4" />
             Merr artikuj tani
           </Button>
+        </Card>
+      )}
+    </section>
+  );
+}
+
+interface FacebookStatus {
+  configured: boolean;
+  enabled: boolean;
+  pageId: string | null;
+}
+
+function FacebookSection() {
+  const { toast } = useToast();
+
+  const { data: status, isLoading } = useQuery<FacebookStatus>({
+    queryKey: ["/api/admin/facebook/status"],
+    refetchInterval: 10000,
+  });
+
+  const { data: articles } = useQuery<ArticleWithCategory[]>({
+    queryKey: ["/api/articles?limit=10"],
+  });
+
+  const enableMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/facebook/enable");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/facebook/status"] });
+      toast({ title: "Postimi automatik ne Facebook u aktivizua" });
+    },
+    onError: (error: Error) => {
+      toast({ title: error.message || "Gabim", variant: "destructive" });
+    },
+  });
+
+  const disableMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/facebook/disable");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/facebook/status"] });
+      toast({ title: "Postimi automatik ne Facebook u c'aktivizua" });
+    },
+  });
+
+  const postMutation = useMutation({
+    mutationFn: async (articleId: string) => {
+      const res = await apiRequest("POST", `/api/admin/facebook/post/${articleId}`);
+      return res.json();
+    },
+    onSuccess: (data: { success: boolean; postId?: string; error?: string }) => {
+      if (data.success) {
+        toast({ title: "Artikulli u postua ne Facebook me sukses" });
+      } else {
+        toast({ title: data.error || "Gabim gjate postimit", variant: "destructive" });
+      }
+    },
+    onError: (error: Error) => {
+      toast({ title: error.message || "Gabim", variant: "destructive" });
+    },
+  });
+
+  const testMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/facebook/test");
+      return res.json();
+    },
+    onSuccess: (data: { success: boolean; postId?: string; error?: string }) => {
+      if (data.success) {
+        toast({ title: "Testi i postimit ne Facebook ishte i suksesshem!" });
+      } else {
+        toast({ title: data.error || "Testi deshtoi", variant: "destructive" });
+      }
+    },
+    onError: (error: Error) => {
+      toast({ title: error.message || "Gabim", variant: "destructive" });
+    },
+  });
+
+  if (isLoading) {
+    return (
+      <section data-testid="section-facebook">
+        <div className="space-y-4">
+          {[...Array(3)].map((_, i) => (
+            <Card key={i} className="p-4">
+              <Skeleton className="h-6 w-1/2 mb-2" />
+              <Skeleton className="h-4 w-3/4" />
+            </Card>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section data-testid="section-facebook">
+      <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
+        <h2 className="text-2xl font-bold text-foreground">Facebook Auto-Post</h2>
+      </div>
+
+      <Card className="p-6 mb-6" data-testid="card-facebook-status">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <h3 className="text-lg font-semibold text-foreground mb-1">Statusi</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={status?.configured ? "default" : "destructive"}>
+                {status?.configured ? "I konfiguruar" : "Jo i konfiguruar"}
+              </Badge>
+              <Badge variant={status?.enabled ? "default" : "outline"}>
+                {status?.enabled ? "Aktiv" : "Jo aktiv"}
+              </Badge>
+              {status?.pageId && (
+                <span className="text-sm text-muted-foreground">
+                  Page ID: {status.pageId}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {status?.enabled ? (
+              <Button
+                variant="outline"
+                onClick={() => disableMutation.mutate()}
+                disabled={disableMutation.isPending}
+                className="gap-2"
+                data-testid="button-disable-facebook"
+              >
+                <ToggleRight className="h-4 w-4" />
+                C'aktivizo
+              </Button>
+            ) : (
+              <Button
+                onClick={() => enableMutation.mutate()}
+                disabled={enableMutation.isPending || !status?.configured}
+                className="gap-2"
+                data-testid="button-enable-facebook"
+              >
+                <ToggleLeft className="h-4 w-4" />
+                Aktivizo
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              onClick={() => testMutation.mutate()}
+              disabled={testMutation.isPending || !status?.configured}
+              className="gap-2"
+              data-testid="button-test-facebook"
+            >
+              <Send className="h-4 w-4" />
+              {testMutation.isPending ? "Duke testuar..." : "Testo"}
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      {!status?.configured && (
+        <Card className="p-6 mb-6 border-dashed" data-testid="card-facebook-setup">
+          <Facebook className="h-10 w-10 text-muted-foreground mb-3" />
+          <h3 className="text-lg font-semibold text-foreground mb-2">Konfiguro Facebook</h3>
+          <p className="text-muted-foreground mb-4">
+            Per te aktivizuar postimin automatik ne Facebook, duhet te shtoni dy variabla ne sekretet e projektit:
+          </p>
+          <div className="space-y-3 text-sm">
+            <div className="p-3 rounded-md bg-muted">
+              <code className="font-mono text-foreground">FACEBOOK_PAGE_ID</code>
+              <p className="text-muted-foreground mt-1">ID numerike e faqes suaj te Facebook</p>
+            </div>
+            <div className="p-3 rounded-md bg-muted">
+              <code className="font-mono text-foreground">FACEBOOK_PAGE_ACCESS_TOKEN</code>
+              <p className="text-muted-foreground mt-1">Token i aksesit per faqen tuaj (me leje pages_manage_posts)</p>
+            </div>
+          </div>
+        </Card>
+      )}
+
+      <h3 className="text-lg font-semibold text-foreground mb-4">Posto manualisht</h3>
+      {articles && articles.length > 0 ? (
+        <div className="space-y-3">
+          {articles.map((article) => (
+            <Card key={article.id} className="p-4" data-testid={`card-fb-article-${article.id}`}>
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0 flex-1">
+                  <h4 className="font-medium text-foreground line-clamp-1">{article.title}</h4>
+                  <div className="flex flex-wrap items-center gap-2 mt-1">
+                    <Badge variant="outline" className="text-xs">{article.category?.name}</Badge>
+                    {article.publishedAt && (
+                      <span className="text-xs text-muted-foreground">
+                        {format(new Date(article.publishedAt), "d MMM yyyy, HH:mm", { locale: sq })}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => postMutation.mutate(article.id)}
+                  disabled={postMutation.isPending || !status?.configured}
+                  className="gap-1 flex-shrink-0"
+                  data-testid={`button-fb-post-${article.id}`}
+                >
+                  <Facebook className="h-3 w-3" />
+                  Posto
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <Card className="p-8 text-center">
+          <Newspaper className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+          <p className="text-muted-foreground">Nuk ka artikuj per te postuar</p>
         </Card>
       )}
     </section>

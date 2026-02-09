@@ -1,6 +1,7 @@
 import { storage } from "./storage";
 import { fetchAndStoreNewArticles, fetchOgImage } from "./rssFetcher";
 import { rewriteArticle } from "./aiRewriter";
+import { postArticleToFacebookIfEnabled } from "./facebookPoster";
 import { log } from "./index";
 import { db } from "./db";
 import { articles, sourceArticles } from "@shared/schema";
@@ -141,6 +142,8 @@ export async function processNewArticles(): Promise<number> {
           processedArticleId: article.id,
           processedAt: new Date(),
         });
+
+        postArticleToFacebookIfEnabled(article);
 
         processedCount++;
         log(`Published article: "${rewritten.title}" from ${source.sourcePortal}`, "pipeline");
