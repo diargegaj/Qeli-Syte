@@ -8,8 +8,15 @@ import { runFullPipeline, startCronJob, stopCronJob, isCronRunning, processNewAr
 import { importBulkArticles } from "./bulkImporter";
 import { postArticleToFacebookIfEnabled, postToFacebook, getFacebookStatus, setFacebookEnabled, isFacebookConfigured } from "./facebookPoster";
 
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
+const ADMIN_CREDENTIALS: Array<{ username: string; password: string }> = [
+  {
+    username: process.env.ADMIN_USERNAME || "admin",
+    password: process.env.ADMIN_PASSWORD || "admin123",
+  },
+  ...(process.env.ADMIN2_USERNAME && process.env.ADMIN2_PASSWORD
+    ? [{ username: process.env.ADMIN2_USERNAME, password: process.env.ADMIN2_PASSWORD }]
+    : []),
+];
 
 function requireAdmin(req: Request, res: Response, next: NextFunction) {
   if (!req.session?.isAdmin) {
@@ -25,7 +32,7 @@ export async function registerRoutes(
   // Admin authentication routes
   app.post("/api/admin/login", async (req, res) => {
     const { username, password } = req.body;
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+    if (ADMIN_CREDENTIALS.some(c => c.username === username && c.password === password)) {
       req.session.isAdmin = true;
       return res.json({ success: true });
     }
