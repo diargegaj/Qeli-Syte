@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "P1q-TCv1C2oDhm7RL7dOG"
+uri = "file://README.md"
+type = "text"
+title = "Qeli Syte — Project README"
